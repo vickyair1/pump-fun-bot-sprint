@@ -1,19 +1,23 @@
 // Pump.fun Bot Sprint — two-tier early-flow strategy.
 //
 // Tier A (the money tier): the V10 family validated on this dev window —
-// enter a fresh curve (age <= 6 slots) whose creator bought 0.15–2.5 SOL,
+// enter a fresh curve (age <= 6 slots) whose creator bought 0.15–1.9 SOL,
 // real reserves 3–50 SOL, >= 4 trades, >= 5 distinct non-creator buyers,
 // creator has not sold; pyramid 1% of reserve per reply up to a 2 SOL
 // stake while the entry window lasts; exit everything at TP +20% of spent,
-// SL -15%, max hold 300 slots, or on creator sell.
+// SL -15%, max hold 300 slots, or on creator sell. The 1.9 SOL creator cap
+// (v2, swept 27 Nov) drops the big-creator coins whose early flow is
+// mostly the creator's own exit liquidity: dev +1.75 -> +2.46 SOL.
 //
 // Tier B (the guardrail tier): the final is only 6h and needs >= 20 coins
 // with >= 0.01 SOL round trips. Quiet stretches starve Tier A (dev Q4
 // yields only 13 Tier-A trips), and missing the guardrail ranks below
 // every entry that meets it. Tier B therefore takes the same early-flow
 // shape with a looser buyer filter (>= 3 buyers, wider creator/reserve
-// window, age <= 8) but ONE small buy only (no pyramid) and a net-flow
-// floor, purely to bank qualifying round trips on coins Tier A skips.
+// window, age <= 8) but ONE minimum-size buy only (0.01 SOL, the guardrail
+// floor — v2, swept 27 Nov: 0.05 SOL bled ~0.3 SOL of Tier A profit for
+// no extra trips) and a net-flow floor, purely to bank qualifying round
+// trips on coins Tier A skips.
 // Tier B only uses a slot when at least one slot is held in reserve for
 // Tier A, so breadth never crowds out the money tier.
 //
@@ -60,7 +64,7 @@ export interface Params {
 export const DEFAULT_PARAMS: Params = {
   aMaxAgeSlots: 6,
   aMinCreatorBuySol: 0.15,
-  aMaxCreatorBuySol: 2.5,
+  aMaxCreatorBuySol: 1.9,
   aMinReserveSol: 3,
   aMaxReserveSol: 50,
   aMinTradesSeen: 4,
@@ -75,7 +79,7 @@ export const DEFAULT_PARAMS: Params = {
   bMaxReserveSol: 80,
   bMinTradesSeen: 4,
   bMinBuyers: 3,
-  bTargetStakeSol: 0.05,
+  bTargetStakeSol: 0.01,
   bMinNetSol: 0.5,
   bTakeProfitBps: 2_000,
   bStopLossBps: 1_500,
